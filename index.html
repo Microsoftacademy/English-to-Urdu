@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart AI Urdu Translator</title>
+    <!-- Importing Noto Nastaliq for beautiful Urdu -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Segoe+UI&display=swap" rel="stylesheet">
+    <style>
+        /* Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #1f2937;
+        }
+
+        /* Card Container */
+        .container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 650px;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            color: #111827;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Input Section */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fff;
+        }
+
+        #inputText {
+            height: 120px;
+        }
+
+        textarea:focus {
+            border-color: #10b981; /* Green focus for Urdu theme */
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Tone Selectors */
+        .tone-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .tone-btn {
+            padding: 10px 5px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tone-btn:hover {
+            background: #ecfdf5;
+            border-color: #10b981;
+            transform: translateY(-2px);
+        }
+
+        .tone-btn.active {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Action Button */
+        #translateBtn {
+            width: 100%;
+            padding: 16px;
+            background: #111827;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #translateBtn:hover {
+            background: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        #translateBtn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Output Section */
+        .output-wrapper {
+            margin-top: 2rem;
+            position: relative;
+            display: none; /* Hidden initially */
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #outputText {
+            /* CHANGED HERE: Height increased from 150px to 350px */
+            height: 350px; 
+            font-family: 'Noto Nastaliq Urdu', serif; /* Special Urdu Font */
+            line-height: 2.2; /* Better spacing for Urdu */
+            font-size: 1.2rem;
+            direction: rtl; /* Right to Left */
+            background-color: #f0fdf4; /* Very light green bg */
+            border-color: #bbf7d0;
+            color: #14532d;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px; /* Left side because text is RTL */
+            background: white;
+            border: 1px solid #d1fae5;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: #059669;
+            font-family: 'Segoe UI', sans-serif;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .copy-btn:hover {
+            background: #10b981;
+            color: white;
+        }
+
+        /* Loader */
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: none;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 500px) {
+            .tone-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .container {
+                padding: 1.5rem;
+                height: 100vh;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>English ➜ Urdu</h1>
+    <p class="tagline">Select a tone and get smart translations.(0300-568-2345)</p>
+
+    <div class="input-group">
+        <label>Enter English Text:</label>
+        <textarea id="inputText" placeholder="Type something here (e.g., I will not be able to come to the office today)..."></textarea>
+    </div>
+
+    <div class="input-group">
+        <label>Select Translation Tone:</label>
+        <div class="tone-grid">
+            <div class="tone-btn active" data-tone="normal">Normal</div>
+            <div class="tone-btn" data-tone="professional">Professional</div>
+            <div class="tone-btn" data-tone="friendly">Friendly</div>
+            <div class="tone-btn" data-tone="poetic">Poetic (Adabi)</div>
+        </div>
+    </div>
+
+    <button id="translateBtn" onclick="translateText()">
+        <span>Translate Now</span>
+        <div class="loader" id="loader"></div>
+    </button>
+
+    <div class="output-wrapper" id="outputWrapper">
+        <label style="text-align: right; display:block;">:اردو ترجمہ</label>
+        <textarea id="outputText" readonly></textarea>
+        <button class="copy-btn" onclick="copyUrdu()">Copy Urdu</button>
+    </div>
+</div>
+
+<script>
+    // Tone Selection Logic
+    const toneBtns = document.querySelectorAll('.tone-btn');
+    let selectedTone = 'normal';
+
+    toneBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            toneBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedTone = btn.getAttribute('data-tone');
+        });
+    });
+
+    async function translateText() {
+        const inputText = document.getElementById('inputText').value;
+        const outputText = document.getElementById('outputText');
+        const loader = document.getElementById('loader');
+        const btnText = document.querySelector('#translateBtn span');
+        const btn = document.getElementById('translateBtn');
+        const outputWrapper = document.getElementById('outputWrapper');
+
+        if (!inputText.trim()) {
+            alert("Please enter some text to translate.");
+            return;
+        }
+
+        // UI Loading State
+        btn.disabled = true;
+        btnText.innerText = "Translating...";
+        loader.style.display = 'inline-block';
+        outputWrapper.style.display = 'none';
+
+        // Prompt Engineering for specific Urdu tones
+        let systemInstruction = "";
+        
+        switch(selectedTone) {
+            case 'normal':
+                systemInstruction = "Translate into standard, daily spoken Urdu script. Keep it simple and accurate.";
+                break;
+            case 'professional':
+                systemInstruction = "Translate into formal Urdu suitable for business or official use. Use respectful words like 'Aap' instead of 'Tum', and formal vocabulary.";
+                break;
+            case 'friendly':
+                systemInstruction = "Translate into casual, friendly Urdu (like talking to a close friend). You can use words like 'Tum' or 'Yaar' where context fits.";
+                break;
+            case 'poetic':
+                systemInstruction = "Translate into high-quality literary (Adabi) Urdu. Use rich vocabulary, profound words, and a poetic flow.";
+                break;
+        }
+
+        // Construct Prompt
+        const prompt = `Act as an expert English to Urdu translator. 
+        Rule 1: Output ONLY the Urdu translation in Urdu script (Nastaliq compatible). 
+        Rule 2: Do not provide pronunciation or explanation.
+        Rule 3: Tone: ${systemInstruction}
+        
+        English Text to Translate: "${inputText}"`;
+
+        // API Call
+        const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}`;
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("API Error");
+            const data = await response.text();
+
+            outputText.value = data.trim();
+            outputWrapper.style.display = 'block';
+
+        } catch (error) {
+            console.error(error);
+            alert("Translation failed due to network error.");
+        } finally {
+            // Reset UI
+            btn.disabled = false;
+            btnText.innerText = "Translate Now";
+            loader.style.display = 'none';
+        }
+    }
+
+    function copyUrdu() {
+        const copyText = document.getElementById("outputText");
+        copyText.select();
+        copyText.setSelectionRange(0, 99999); 
+        navigator.clipboard.writeText(copyText.value);
+        
+        const btn = document.querySelector('.copy-btn');
+        btn.innerText = "Copied!";
+        setTimeout(() => btn.innerText = "Copy Urdu", 2000);
+    }
+</script>
+
+</body>
+</html>
